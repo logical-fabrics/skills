@@ -114,15 +114,10 @@ model routing の能力、価格、availability、retention、effort は vendor 
 
 ## 6. Tagging
 
-配布する版は tag を打つ。
-
-```bash
-git tag vX.Y.Z
-git push origin vX.Y.Z
-```
+配布する版の tag は、`.github/workflows/release-tag.yml` が打つ。main への push のたびに、`plugins/implementation-workflow/.claude-plugin/plugin.json` の `version` に対応する `vX.Y.Z` があるかを確かめ、なければ、その `version` に上げたコミットに付ける。すでにある tag は動かさない。
 
 installed plugin の更新判定を動かすのは manifest の `version` であり、tag ではない。tag は「どのコミットがどの配布版か」を後から辿るための marker として使う。
 
 tag 運用は `v0.3.0` から始めた。それ以前の版に tag はない。過去のコミットへ後付けすると版の境界を誤る可能性があるため、backfill はしない。0.3.0 より前を辿る場合は `CHANGELOG.md` の該当エントリと、`version` を bump したコミットを見る。
 
-push や tag 作成は、配布担当者が明示的に行う。
+version を上げた PR を main にマージすることが、配布と tag 作成の承認にあたる。マージは配布担当者が判断する。

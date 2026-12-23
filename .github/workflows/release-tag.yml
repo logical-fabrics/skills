@@ -1,0 +1,41 @@
+name: Release tag
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-tag
+
+jobs:
+  tag:
+    name: Tag released version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # version を上げたコミットに tag を付ける。push の先頭とは限らない。
+      - name: Create tag if missing
+        run: |
+          set -euo pipefail
+          manifest=plugins/implementation-workflow/.claude-plugin/plugin.json
+          tag="v$(jq -er .version "$manifest")"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
+            echo "$tag already exists"
+            exit 0
+          fi
+          commit="$(git log -1 --first-parent --diff-merges=first-parent --no-patch --format=%H -G'"version":' -- "$manifest")"
+          if [ -z "$commit" ]; then
+            echo "No commit changed the version in $manifest" >&2
+            exit 1
+          fi
+          git tag "$tag" "$commit"
+          git push origin "refs/tags/$tag"
+          echo "Tagged $commit as $tag"
