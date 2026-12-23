@@ -21,14 +21,29 @@
 
 ## スキル本文の書き方
 
-対象は Claude Opus 5.6 / Sonnet 5.6 / Haiku 5.5 と GPT-6 Astra / GPT-6.1 Sol / GPT-6 Luna 世代。根拠は `docs/model-routing-research.md`。
+対象は Claude Opus 5.6 / Sonnet 5.6 / Haiku 5.5 と GPT-6.3 Astra / GPT-6.2 Sol / GPT-6 Luna の世代。書き方の根拠は Anthropic の [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) と [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)、model と委任の根拠は `docs/model-routing-research.md`。
 
-- host がすでに持つ振る舞い（進捗報告の頻度、自律的に最後までやること、独立した tool call の並列化、一般的な委任判断）を skill で再定義しない。skill には plugin 固有の lane 境界、成果物契約、品質基準、安全上の制約だけを書く。
-- `CRITICAL` / `MUST` / 太字の多用 / 「必ず」の連発で強調しない。現行 model は指示に敏感で、強調は過剰発火につながる。条件と理由を平叙文で書く。
-- 「よく考えて」「step by step」「もう一度自己確認して」のような推論の代替指示を書かない。推論量は effort で調整し、skill には必要な検証と evidence を具体的に書く。
-- coding は main 1 体で通すことを既定にする。工程（実装 / test / 確認）で agent を分ける指示や、自分の作業を subagent に再確認させる指示を書かない。
-- 委任は host で既定が違う。Claude Code は指示がなくても subagent を起動するので、skill は起動を抑える条件を書く。Codex は skill や `AGENTS.md` の指示で起動するので、許可する条件を明示する。どちらも `implementation-executor/references/review-and-parallelism.md` を正本にする。
-- model 名、effort、host の設定仕様は `model-routing.md` と `host-adapters.md` に集約し、他の file では参照だけにする。host の version 番号や環境変数は、判断に必要なものだけを書く。
+skill は、能力は高いが repo の事情を知らない同僚に渡す依頼文として書く。何を達成したいか、守る制約、終わったと判断する方法を書き、指示には理由を添える。現行 model は指示を文字どおりに強く守るので、理由のない規則は想定外の場面にまで当てはめられる。理由があれば、model はその意図から場面ごとに判断できる。
+
+判断を伴う振る舞いは、条件と理由がつながる短い段落の平叙文で書く。箇条書きは、互いに独立した項目の列挙、参照データ、表に使う。箇条書きにすると規則と理由が切り離され、優先順位も見えなくなるため。番号付きの手順は、順番が結果を変える時だけにする。手順を細かく決めすぎると、model が自分で立てる計画より悪い結果になりやすい。
+
+強調は普通の声量で書く。`CRITICAL` / `MUST` / 太字の多用 / 「必ず」の連発は、過剰な発火と、必要のない慎重さを招く。逆に、要件に「できれば」「なるべく」を付けると、やらなくてよい許可として読まれる。
+
+望む振る舞いを肯定文で書く。禁止は、安全、不可逆な操作、配布物の契約のような実在する制約に限り、対象の操作と理由を名指しする。「〜しない」を並べると、model がしないはずだった失敗に注意を引き寄せることがある。
+
+推論の深さを文章で操作しない。「よく考えて」「step by step」「もう一度自己確認して」は書かず、推論量は effort で調整する。検証は、走らせる check と求める evidence を具体的に書く。
+
+host がすでに持つ振る舞い（進捗報告の頻度、最後まで自律的に進めること、独立した tool call の並列化、一般的な委任判断）を skill で定義し直さない。Opus 5.6 / Sonnet 5.6 の prompting page にある prompt 例は API を直接呼ぶ application 向けで、page 自身が Claude Code には不要としている。skill に書くのは、plugin 固有の lane 境界、成果物の契約、品質基準、安全上の制約だけ。
+
+model の出力に、範囲のない文体規則を課さない。「簡潔に」「1 文で」「文法を省いて短く」のような規則は、返答、進捗報告、生成する docs のすべてに効き、Opus 5.6 では読みにくい文章になる。出力の形が重要なら、誰が読み、何を必要としているかを書く。特定の成果物の形式（audit report の section など）を決めるのは構わない。
+
+skill 本文も、自然な完全文で書く。1 文の長さや 1 文あたりの指示数に厳しい上限を設けると、文が途切れがちになり、理由も書けなくなる。
+
+同じ規則は 1 箇所にだけ書き、他の file からは参照する。言い回しの違う重複があると、model はどちらが正しいかを調停するのに effort を使う。規則は今の形だけを書き、経緯、incident、「以前は」「もう〜しない」のような差分の言い方は入れない。経緯は `CHANGELOG.md` に残す。
+
+coding は main 1 体で通すことを既定にし、工程（実装 / test / 確認）で agent を分ける指示や、自分の作業を subagent に再確認させる指示を書かない。委任の既定は host で違う。Claude Code は指示がなくても subagent を起動するので、skill には起動を抑える条件を書く。Codex は skill や `AGENTS.md` の指示で起動するので、許可する条件を書く。どちらも `implementation-executor/references/review-and-parallelism.md` を正本にする。
+
+model 名、effort、host の設定仕様は `model-routing.md` と `host-adapters.md` に集め、他の file からは参照だけにする。host の version 番号や環境変数は、判断に必要なものだけを書く。
 
 ## 変更前チェック
 

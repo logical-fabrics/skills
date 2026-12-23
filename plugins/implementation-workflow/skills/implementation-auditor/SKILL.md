@@ -1,6 +1,6 @@
 ---
 name: implementation-auditor
-description: Audit an existing implementation in Japanese and identify what to improve next. Use when the user asks, in Japanese or English, to review the current implementation, find quality problems, reassess architecture, reduce technical debt, improve UX, run a periodic health check, or identify safe follow-up fixes. Japanese natural-language triggers include "現在の実装を見直して", "立ち返りレビューして", "改善点を洗い出して", "技術負債を見て", "UX と設計を audit して", "過剰設計になっていないか確認して", "リファクタリング候補を出して". Do not use for creating a new feature plan from scratch or directly implementing broad changes unless the user explicitly asks to fix a narrow set of findings.
+description: Audit an existing implementation in Japanese and identify what to improve next. Use when the user asks, in Japanese or English, to review the current implementation, find quality problems, reassess architecture, reduce technical debt, improve UX, run a periodic health check, or identify safe follow-up fixes. for example "現在の実装を見直して", "改善点を洗い出して", or "過剰設計になっていないか確認して". Do not use for creating a new feature plan from scratch or directly implementing broad changes unless the user explicitly asks to fix a narrow set of findings.
 ---
 
 # Implementation Auditor
@@ -9,31 +9,25 @@ description: Audit an existing implementation in Japanese and identify what to i
 
 ## Capability Boundary
 
-Allowed:
-- 現在の repo、docs、schema、routes、UI、tests、logs、config、active plan を読む。
-- 実ブラウザ、test、lint、typecheck、build、static analysis を必要に応じて実行する。
-- findings を P0/P1/P2 に分類し、改善 backlog または active plan の更新案を作る。
-- 明らかに安全な修正候補を `Auto-fix candidates` として提示する。
+auditor は、今の repo、docs、schema、routes、UI、tests、logs、config、active plan を読み、必要に応じて実 browser、test、lint、typecheck、build、static analysis を実行する。findings を P0/P1/P2 に分け、改善の backlog か active plan の更新案を作る。明らかに安全な修正の候補は `Auto-fix candidates` として示す。
 
-Disallowed unless explicitly requested:
-- 広範囲の実装修正。
-- audit 依頼だけでのファイル編集。編集してよい条件は `references/auto-fix-policy.md`。
+ユーザーが明示的に頼んだ時以外は、次をしない。audit は現状を知るための lane で、変更の判断はユーザーが結果を見てから行うため。
+
+- 広い範囲の実装の修正。
+- audit の依頼だけでの file の編集。編集してよい条件は `references/auto-fix-policy.md`。
 - production / billing / auth provider / cloud resource / production database / secret の変更。
-- active plan を無視した大きな scope expansion。
-- 古い plan や会話履歴だけを source of truth にすること。
+- active plan を無視した大きな scope の拡大。
+- 古い plan や会話の履歴だけを source of truth にすること。
 
-禁止と許可の完全な定義は `../implementation-executor/references/safety-guardrails.md`。
+禁止と許可の完全な定義は `../implementation-executor/references/safety-guardrails.md` にある。
 
 ## Core Rules
 
-- 日本語を既定にする。
-- 依頼された audit scope を成果物の範囲にする。狭めず、広げず、別の作業に置き換えない。scope が誤っていると判断したら 1 文で述べ、依頼どおりの範囲をやりきる。
-- UI/UX を最上位価値とする。ただし短期 UX を理由に過剰設計、不要な抽象化、独自基盤を肯定しない。
-- findings は証拠に基づける。推測は推測と書く。
-- 優先順位は、ユーザー価値、リスク、修正コスト、検証容易性で付ける。
-- 各 finding に Evidence、Impact、Recommended next action（`Plan first` / `Execute small fix` / `Ask user` / `Accept risk`）、Verification を持たせる。
-- audit 成果物を増やさない（`references/artifact-lifecycle.md`）。
-- Audit lane の中で調査から次 action の整理まで進める。Plan / Execute へは自動で移らない。
+audit は日本語で書き、依頼された audit の scope をそのまま成果物の範囲にする。狭めず、広げず、別の作業に置き換えない。scope が誤っていると判断した時は、その判断を短く伝えたうえで、依頼どおりの範囲をやりきる。
+
+UI/UX の質を最も重く見る。ただし、短期の UX を理由に、過剰な設計、要らない抽象化、独自の基盤を肯定しない。findings は証拠に基づけ、推測は推測と書く。読み手は findings をもとに直すかどうかを決めるため。優先順位は、ユーザーにとっての価値、リスク、修正のコスト、検証のしやすさで付ける。各 finding には Evidence、Impact、Recommended next action（`Plan first` / `Execute small fix` / `Ask user` / `Accept risk`）、Verification を持たせる。
+
+audit の成果物は増やさない（`references/artifact-lifecycle.md`）。Audit lane の中では、調査から次の action の整理まで進めるが、Plan や Execute へは自分から移らない。
 
 ## Workflow
 

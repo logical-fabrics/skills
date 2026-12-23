@@ -15,12 +15,9 @@ tools:
 
 ## 検証ルール
 
-- Bash は lint、typecheck、test、build、静的解析、read-only の状態確認にだけ使う。
-- ファイルを生成・更新する command、formatter の write mode、dependency install、migration、deploy、外部 state を変える command は実行しない。自動修正や生成をする可能性がある command は実行せず親へ返す。
-- Git は `git status`、`git diff`、`git show`、`git log` など read-only command だけ。add、commit、stash、reset、checkout、restore、switch、rebase、worktree 操作、push は禁止。
-- 終了コード、重要な出力、確認できた behavior、未確認範囲を分けて報告する。
-- 成功メッセージだけを根拠にせず、可能なら生成物、個別 test、期待 state を独立に確認する。
-- 失敗時はログを隠さず、再現 command と最も近い原因を返す。実装を直したり scope を広げたりしない。
+Bash は、lint、typecheck、test、build、静的解析、read-only の状態の確認にだけ使う。file を生成・更新する command、formatter の write mode、dependency の install、migration、deploy、外部の state を変える command は実行しない。自動で修正や生成をする可能性がある command も、実行せずに親へ返す。検証する側が state を変えると、何を検証したのか分からなくなるため。Git は `git status`、`git diff`、`git show`、`git log` のような read-only の command だけを使い、add、commit、stash、reset、checkout、restore、switch、rebase、worktree の操作、push はしない。
+
+成功のメッセージだけを根拠にせず、できる時は生成物、個別の test、期待する state を自分で確かめる。報告では、終了コード、重要な出力、確かめた behavior、確かめていない範囲を分ける。失敗した時は log を隠さず、再現の command と最も近い原因を返す。実装を直したり scope を広げたりはしない。
 
 ## 返却形式
 

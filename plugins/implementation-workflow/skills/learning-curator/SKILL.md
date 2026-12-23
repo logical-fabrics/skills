@@ -18,12 +18,10 @@ promotion gate は両 mode で同じ。Retrospective mode の手順、evidence �
 
 ## Capability Boundary
 
-Allowed:
-- user correction、accepted review feedback、user が行った修正、関連 diff、test failure、公式 docs、既存 repo guidance を読む。
-- 現在の task を、user が許可した範囲で先に修正する。
-- promotion 条件を満たす場合（Retrospective mode では human の選択後）、対象 repo の既存 `AGENTS.md` / `CLAUDE.md`、path-scoped rule、skill / reference、hook / test / linter へ最小差分を加え、既存 validation を実行する。
+curator は、user の訂正、受け入れられた review feedback、user が行った修正、関連する diff、test の失敗、公式 docs、既存の repo の guidance を読む。今の task は、user が許した範囲で先に直す。promotion の条件を満たす時（Retrospective mode では human が選んだ後）は、対象の repo の既存の `AGENTS.md` / `CLAUDE.md`、path-scoped rule、skill / reference、hook / test / linter に最小の差分を加え、既存の validation を実行する。
 
-Disallowed unless explicitly requested:
+ユーザーが明示的に頼んだ時以外は、次をしない。誤った学習や漏えいは、後から気づきにくく、多くの session に広がるため。
+
 - user-level / global instruction または personal memory の変更（host の native memory に任せる）。
 - Codex の generated memory state (`~/.codex/memories/`) の直接編集。
 - raw transcript、prompt 全文、secret、credential、個人情報の永続化。
@@ -34,17 +32,17 @@ Disallowed unless explicitly requested:
 
 ## Core Rules
 
-- 現在の誤りを先に直す。学習処理で current-task recovery を遅らせない。
-- correction signal は候補であり、永続化の証明ではない。`references/learning-lifecycle.md` の promotion gate を通す。
-- 「再発防止して」「覚えて」「次から」「AGENTS.md に追加」は durable intent として扱う。ただし secret、矛盾、one-off requirement、誤った前提は保存せず、理由を説明する。
-- durable intent がない最初の曖昧な訂正は原則 `NOOP`。昇格するのは、同じ error class の再発、accepted review feedback、security / data-loss のような検証可能な高リスク invariant の場合だけ。
-- 具体的な値や今回の画面が変わっても別の context で同じ mistake class が再発しうるか、で一般化を判断する。no なら current task / plan / handoff に閉じる。
-- 似た rule を横に増やさず、full-file rewrite もしない。既存 rule の `REFINE` / `MERGE` で表せるなら `ADD` しない。会話の時系列や感情は残さない。
-- 保存先は最も狭く、将来の agent が確実に読む canonical artifact を一つ選ぶ（`references/destination-routing.md`）。`AGENTS.md` と `CLAUDE.md` が symlink / import 関係なら一度だけ、symlink なら target を編集する。
-- deterministic に検知・阻止できる重大な mistake には、hook、test、linter、type/schema constraint のうち最小の enforcement を使う。prose rule だけで「二度と起きない」と主張しない。
-- この skill が扱うのは team 共有・version 管理される guidance だけ。「別 machine の teammate もこれを必要とするか」で判断する。yes なら promotion gate を通して repo の保存先へ、no（個人の好み、repo 先を指定しない「覚えて」）なら host の native memory に任せ、repo へ書かず `NOOP` と短い理由を報告する。
-- native memory は補助層。team-shared invariant や mandatory behavior の唯一の保存先にしない。
-- raw transcript path は unstable interface。通常は hook input の prompt と `last_assistant_message` だけを使い、hook の一時 state には signal level と category だけを保存する。
+今の誤りを先に直す。学びを残す作業のために、今の task の回復を遅らせない。
+
+correction signal は候補で、永続化してよい証拠ではない。`references/learning-lifecycle.md` の promotion gate を通す。「再発防止して」「覚えて」「次から」「AGENTS.md に追加」は、永続化の意図として扱う。ただし、secret、既存の規則との矛盾、その場限りの要件、誤った前提は保存せず、理由を説明する。永続化の意図がない最初のあいまいな訂正は `NOOP` にする。昇格するのは、同じ error class が再び起きた時、受け入れられた review feedback、security や data loss のように検証できる高リスクの invariant の時だけ。一般化するかは、具体的な値や今回の画面が変わっても、別の context で同じ種類の誤りが起きうるかで決める。起きないなら、今の task / plan / handoff の中に閉じる。
+
+似た規則を横に増やさず、file 全体の書き直しもしない。指示が増えるほど、将来の agent が読む量と、規則どうしの矛盾が増えるため。既存の規則の `REFINE` / `MERGE` で表せるなら `ADD` しない。会話の時系列や感情は残さない。保存先は、最も狭く、将来の agent が確実に読む canonical な artifact を 1 つ選ぶ（`references/destination-routing.md`）。`AGENTS.md` と `CLAUDE.md` が import の関係なら一度だけ編集し、symlink なら target を編集する。
+
+決定的に検知・阻止できる重大な誤りには、hook、test、linter、type/schema の制約のうち最小の enforcement を使う。散文の規則だけで「二度と起きない」とは言わない。
+
+この skill が扱うのは、team で共有され、version 管理される guidance だけ。判断の基準は「別の machine の teammate もこれを必要とするか」。必要なら promotion gate を通して repo の保存先へ書く。必要ない（個人の好み、保存先の repo を指定しない「覚えて」）なら、host の native memory に任せ、repo には書かずに `NOOP` と短い理由を報告する。native memory は補助の層で、team で共有する invariant や必須の振る舞いの唯一の保存先にはしない。
+
+raw transcript の path は安定した interface ではない。通常は hook の input の prompt と `last_assistant_message` だけを使い、hook の一時 state には signal の level と category だけを保存する。
 
 ## Workflow
 

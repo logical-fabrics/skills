@@ -2,14 +2,9 @@
 
 ## Main Agent Role
 
-main は実装者と orchestrator を兼ねる。目標は受入品質を保ったまま、完了までの時間・使用量・手直しを抑えること。委任件数や並列数は成果ではない。
+main は実装者と orchestrator を兼ねる。目標は、受入品質を保ったまま、完了までの時間・使用量・手直しを抑えること。委任した件数や並列の数は成果ではない。
 
-main が常に持つ:
-
-- source of truth の確認、slice の scope / risk 判定、implementation owner の決定。
-- worker の diff・findings・evidence の受入判断と統合。
-- scope creep、stale plan、AskUser / blocked、secret・destructive・production 操作の停止判断。
-- 完了確認、final response、handoff 更新。
+source of truth の確認、slice の scope と risk の判定、implementation owner の決定は main が持つ。worker の diff・findings・evidence を受け入れるかの判断と統合、scope creep・stale plan・AskUser / blocked・secret や破壊的な操作や production 操作で止まる判断、完了の確認、最終報告、handoff の更新も main が持つ。
 
 <!-- executor-delegation-contract:start -->
 ```json
@@ -31,27 +26,25 @@ main が常に持つ:
 
 ### Delegation Value Test
 
-既定は main 1 体で、調査・実装・test・修正まで通す。coding はこれらが同じ context を共有して連続するため、分けると説明・context 複製・起動待ち・方向修正・統合・再検証の overhead が増え、token も数倍になる。委任は、別 context に隔離できる作業量がこの overhead を明確に上回る時だけ。拮抗したら main がやる。
+既定は main 1 体で、調査・実装・test・修正まで通す。coding ではこれらが同じ context を共有して続くので、分けると、説明、context の複製、起動待ち、方向の修正、統合、再検証の手間が増え、token も数倍になる。委任するのは、別の context に隔離できる作業の量がこの手間を明確に上回る時だけ。拮抗したら main がやる。
 
-- main が直接やる: 数回の tool call で終わる作業、小さく coherent な変更、順番に依存する作業、1 ファイル編集、main が context を持つ作業、`rg` や数ファイルの読み取りで済む調査。ファイル数や risk だけを委任理由にしない。
-- 委任が向く: main の context を埋める read-heavy な探索・triage・要約、大量の log / test output を伴う loop、state を共有しない大きな独立 workstream、独立 review。
-- 工程ではなく context で分ける。feature を実装した者がその test も書く。
-- 自分の作業の検証や再確認に subagent を使わない。test や lint は main が実行する。例外は risk 表の独立 review と、出力が main の context を埋めるほど大きい verification。
-- 1 体で足りるなら 1 体。委任した調査を main が並行して繰り返さない。待つ間は依存しない作業を進める。
-- worker が main の判断や context を何度も求めるなら、部分結果を受け取って main で続ける。
-- worker が使えない時は、main で安全に扱えるなら続行する。判断品質・権限・scope を損なう時だけ blocked / AskUser。
+main が直接やるのは、数回の tool call で終わる作業、小さく coherent な変更、順番に依存する作業、1 ファイルの編集、main が context を持っている作業、`rg` や数ファイルの読み取りで済む調査。ファイルの数や risk の高さだけでは委任の理由にならない。委任が向くのは、main の context を埋めるほどの read-heavy な探索・triage・要約、大量の log / test output を伴う loop、state を共有しない大きな独立した workstream、独立 review。
 
-host 差分:
+分けるなら、工程ではなく context で分ける。feature を実装した者がその test も書く。test を書くには実装の context が要るため。自分の作業の検証や再確認にも subagent を使わず、test や lint は main が実行する。例外は、risk 表が求める独立 review と、出力が main の context を埋めるほど大きい verification だけ。
+
+1 体で足りるなら 1 体にする。委任した調査を main が並行して繰り返さず、待つ間は依存しない作業を進める。worker が main の判断や context を何度も求めるなら、部分的な結果を受け取って main で続ける。worker が使えない時は、main で安全に扱えるなら続行し、判断の質、権限、scope を損なう時だけ blocked / AskUser にする。
+
+host による違い:
 
 - Claude Code は指示がなくても subagent を起動する。この skill は委任を促さず、「main が直接やる」作業では委任しない。
-- Codex は `ultra` 以外では、ユーザー・`AGENTS.md`・skill が求めた時だけ subagent を起動する。この skill が許可するのは「委任が向く」作業で test を通った時だけ。
-- `ultra` / `ultracode` / Workflow が同じ workstream を orchestrate していれば manual fan-out を重ねない。
+- Codex は `ultra` 以外では、ユーザー・`AGENTS.md`・skill が求めた時だけ subagent を起動する。この skill が委任を許すのは、「委任が向く」作業でこの test を通った時だけ。
+- `ultra` / `ultracode` / Workflow が同じ workstream を orchestrate していれば、manual fan-out を重ねない。
 
-risk 表が求める独立 review は Delegation Value Test の対象外。どちらの host でも fresh context で行う。model / effort は `model-routing.md`、host の設定は `host-adapters.md`。
+risk 表が求める独立 review は、Delegation Value Test の対象外で、どちらの host でも fresh context で行う。model と effort は `model-routing.md`、host の設定は `host-adapters.md` に従う。
 
 ## Risk-based Review
 
-slice 開始時に risk を選び、理由を作業メモか handoff に 1 行残す。risk が増えたら上げる。risk は owner ではなく、review / verification の強さを決める。
+slice を始める時に risk を選び、理由を作業メモか handoff に 1 行で残す。作業の途中で risk が増えたら上げる。risk が決めるのは owner ではなく、review と verification の強さ。
 
 | Risk | 目安 | 必要な role |
 | --- | --- | --- |
@@ -59,10 +52,9 @@ slice 開始時に risk を選び、理由を作業メモか handoff に 1 行�
 | Medium | 通常の複数ファイル変更、共有ロジック、ユーザー可視 behavior、局所 API / state 変更 | 独立 reviewer。verification を兼ねてよいが、acceptance evidence は独立に確認する |
 | High | auth、billing、migration、data loss、security、production / infra、cross-slice architecture、広い UX / persistence、収束しない P0/P1 | 独立 reviewer と、必要な domain（security / schema / UX 等）だけの追加 reviewer。evidence を独立に再現する必要がある時だけ別 verifier。model / effort は `model-routing.md` の高難度 role と host の実効設定に従う |
 
-- role は agent 数ではない。不要な reviewer や verifier を足さない。
-- reviewer は実装者の自己申告を信用せず、diff、changed behavior、acceptance criteria、実際の verification output を読む。
-- 独立 review は実装者の会話を引き継がない fresh context で行う。fork（Claude Code の `subagent_type: "fork"` / `context: fork`、Codex の full-history fork）は使わない。Claude Code では bundled の `adversarial-reviewer` を使う。
-- 委任 prompt には `git add` / `git commit` / `git stash` / `git reset` / `git checkout --` / worktree 操作の禁止を書く。比較は `git show HEAD:<path>` などの read-only 操作で行う。
+表の role は agent の数ではない。必要のない reviewer や verifier は足さない。reviewer は実装者の自己申告を信用せず、diff、changed behavior、acceptance criteria、実際の verification output を読む。
+
+独立 review は、実装者の会話を引き継がない fresh context で行う。fork（Claude Code の `subagent_type: "fork"` / `context: fork`、Codex の full-history fork）は使わない。同じ会話を引き継ぐと、実装者と同じ前提で同じ見落としをするため。Claude Code では bundled の `adversarial-reviewer` を使う。委任 prompt には、`git add` / `git commit` / `git stash` / `git reset` / `git checkout --` / worktree 操作の禁止を書き、比較は `git show HEAD:<path>` のような read-only 操作で行わせる。
 
 ## Parallelization Rules
 
