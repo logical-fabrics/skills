@@ -1,8 +1,10 @@
 # Auto-fix Policy
 
-Audit は読み取りが中心。`Auto-fix candidates` は候補提示であり、audit 依頼だけではファイルを編集しない。
+audit は読み取りが中心で、`Auto-fix candidates` は候補を示すもの。audit の依頼だけでは file を編集しない。ユーザーは現状を知るために audit を頼んでおり、変更するかは結果を見てから決めるため。
 
-実編集してよいのは、ユーザーが「修正して」と明示した狭い finding か、executor へ handoff された accepted slice だけ。実編集する場合は scope、files、verification、rollback を示す。
+実際に編集してよいのは、ユーザーが「修正して」と明示した狭い finding か、executor へ handoff された accepted slice だけ。編集する時は、scope、files、verification、rollback を示す。
+
+次の 3 つの区分は、変更を戻すコストと、人間の判断が要るかどうかで分けている。
 
 Safe auto-fix candidates:
 
