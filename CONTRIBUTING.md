@@ -21,7 +21,7 @@
 
 ## スキル本文の書き方
 
-対象は Claude Opus 5.6 / Sonnet 5.6 / Haiku 5.5 / Fable 5.2 と GPT-6 Astra / GPT-6.1 Sol / GPT-6 Luna 世代。根拠は `docs/model-routing-research.md`。
+対象は Claude Opus 5.6 / Sonnet 5.6 / Haiku 5.5 と GPT-6 Astra / GPT-6.1 Sol / GPT-6 Luna 世代。根拠は `docs/model-routing-research.md`。
 
 - host がすでに持つ振る舞い（進捗報告の頻度、自律的に最後までやること、独立した tool call の並列化、一般的な委任判断）を skill で再定義しない。skill には plugin 固有の lane 境界、成果物契約、品質基準、安全上の制約だけを書く。
 - `CRITICAL` / `MUST` / 太字の多用 / 「必ず」の連発で強調しない。現行 model は指示に敏感で、強調は過剰発火につながる。条件と理由を平叙文で書く。

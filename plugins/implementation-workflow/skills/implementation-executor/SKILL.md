@@ -67,7 +67,7 @@ Disallowed unless explicitly requested:
 - `references/artifact-lifecycle.md`: Execute lane での active plan 更新と handoff。置き場所と完了時の扱いの正本は planner 側。
 - `references/execution-process.md`: 実装手順、dirty worktree、scope control。
 - `references/review-and-parallelism.md`: 委任判断、並列化、review loop、reviewer roles。
-- `references/model-routing.md`: Opus 5.5 / Sonnet 5.5 / Haiku 5.5 / Fable 5.1 と GPT-6 Astra / GPT-6.1 Sol / GPT-6 Luna の役割分担、effort、escalation。
+- `references/model-routing.md`: Opus 5.6 / Sonnet 5.6 / Haiku 5.5 と GPT-6 Astra / GPT-6.1 Sol / GPT-6 Luna の役割分担、effort、escalation。
 - `references/testing-verification.md`: local checks、UI verification、失敗時の扱い。
 - `references/safety-guardrails.md`: destructive operation、fallback、secret、production、git。
 - `references/ui-implementation.md`: UI 実装、responsive、screenshot、routing、改行。
