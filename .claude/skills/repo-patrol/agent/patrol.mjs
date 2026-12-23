@@ -17,7 +17,9 @@ for await (const message of query({
   options: {
     cwd: process.env.GITHUB_WORKSPACE ?? process.cwd(),
     // 既定の Opus より安い。巡回 1 回の費用は Sonnet で見積もってある
-    model: "claude-sonnet-5-5",
+    model: "claude-sonnet-5-6",
+    // Sonnet 5.6 の既定は medium。見積もりを取った Sonnet 5.5 の既定（high）に揃える
+    effort: "high",
     systemPrompt: { type: "preset", preset: "claude_code" },
     // .claude/settings.json の guard の hook を読む。runner のユーザー設定は読まない
     settingSources: ["project"],

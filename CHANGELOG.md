@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.0
+
+- Updated Claude model routing for Claude Opus 5.6, Sonnet 5.6, and Fable 5.2. Opus 5.6 and Sonnet 5.6 default to `medium` effort (Sonnet 5.5 defaulted to `high`), and Fable 5.2 defaults to `high`. Opus 5.6 and Fable 5.2 require 30-day data retention, so Opus 5.5 is the fallback under zero data retention. Opus 5.5, Sonnet 5.5, and Fable 5.1 are now listed as the previous generation. The bundled agents keep their aliases and effort values. The Codex rows are unchanged and still dated 2026-10-26.
+- Claude Code host notes: `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` ignores the invocation and definition `model`, a family alias such as `opus` follows the main session's version within the same family, and plugin agents ignore `hooks`, `mcpServers`, and `permissionMode`. The API-harness notes now cover Opus 5.6 / Sonnet 5.6, including `schema_enforcement_failed`.
+- `docs/model-routing-research.md` records why the Opus 5.6 / Sonnet 5.6 prompting-page snippets and the Fable 5.2 code-ownership sentence are not added to the skills: the Opus 5.6 page says Claude Code does not need them, and the skills keep to the requested scope.
+- repo-patrol (copied skill, not part of the plugin): the Agent SDK patrol now runs `claude-sonnet-5-6` at `high` effort, the default the cost estimate was made with on Sonnet 5.5. The Agent SDK is updated to 0.3.356, and the lockfile picks up patched transitive dependencies. Update copies as described in `docs/repo-patrol.md`.
+- Migration: update to 0.14.0 and restart the host. Existing plans need no changes.
+
 ## 0.13.0
 
 - Planner: added a Comprehension reviewer for medium / high risk plans. A fresh-context reviewer gets only the plan and the repo location, restates the goal, scope, steps, and done criteria in its own words before reading the repo, and lists every point an implementer would have to guess. Mismatches with the planner's intent and behavior-affecting guesses are P1. By default the same independent reviewer runs it before the adversarial review, so no extra agent is started. Adapted from the Comprehension Test in the Elephant-Goldfish Model (Apache-2.0).

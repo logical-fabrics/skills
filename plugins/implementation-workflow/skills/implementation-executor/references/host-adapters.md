@@ -21,10 +21,11 @@ Codex:
 Claude Code:
 
 - manifest は `.claude-plugin/plugin.json`。plugin skill は namespace 付きで扱う。thin slash command alias は配布せず、skill の自然文 trigger と description を入口にする。
-- Opus 5.5 などは指示がなくても subagent を起動する。この plugin は委任を促す指示を足さず、Delegation Value Test の「main が直接やる」に当たる作業では起動しない。
+- Opus 5.6 などは指示がなくても subagent を起動する。この plugin は委任を促す指示を足さず、Delegation Value Test の「main が直接やる」に当たる作業では起動しない。
 - `plugins/implementation-workflow/agents/` の bundled agents は Claude Code 専用: `implementation-worker`（`sonnet` / `medium`。長い・難しい diagnostic は invocation で `high`）、`adversarial-reviewer`（`opus` / `medium`）、`verification-worker`（`haiku` / `low`）。いずれも leaf で、Agent tool を持たない。
 - fork（`subagent_type: "fork"`、skill の `context: fork`）は親の会話と model を引き継ぎ、fork mode は既定で有効。探索の続きには向くが、独立 review には使わない。
-- model の解決順は invocation の `model` → agent definition → `CLAUDE_CODE_SUBAGENT_MODEL` → main。fork でない subagent は invocation の `effort` で definition の `effort` を上書きでき、`CLAUDE_CODE_EFFORT_LEVEL` はその両方より優先する。definition の既定で足りる時は effort を渡さない。組織の上限で実効値が変わり得るので、確認できない値は `unverified`（要求したが実効値を確認できない）とする。
+- model の解決順は invocation の `model` → agent definition → `CLAUDE_CODE_SUBAGENT_MODEL` → main。`CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` では前の 2 つが無視される。`opus` のような family alias は、main が同じ family なら main と同じ version で動く。fork でない subagent は invocation の `effort` で definition の `effort` を上書きでき、`CLAUDE_CODE_EFFORT_LEVEL` はその両方より優先する。definition の既定で足りる時は effort を渡さない。組織の上限で実効値が変わり得るので、確認できない値は `unverified`（要求したが実効値を確認できない）とする。
+- plugin の agent では `hooks`、`mcpServers`、`permissionMode` が無視されるので、bundled agents の権限は `tools` で絞る。
 - 入れ子の深さと同時数の上限 `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` / `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` はユーザーが設定し、plugin 側では変えない。bundled agents は leaf なので入れ子を作らない。
 - Workflow tool（`ultracode` を含む）は、ユーザーが multi-agent orchestration を明示した時だけ使う。使っている workstream では manual fan-out を重ねない。
 - Claude が起動する subagent は既定で background で動き、結果は後の turn に届く。AskUserQuestion はどの subagent も使えないので、ユーザー判断が要る作業は main で扱う。
@@ -34,7 +35,7 @@ Claude Code:
 
 この plugin は API client を実装しない。独自 harness を移行する時は、通常の tool 呼び出しに API parameter を持ち込まず、各 vendor の migration guide を確認する。
 
-- Opus 5.5: `thinking: {"type": "disabled"}`、`budget_tokens`、forced `tool_choice`（`any` / `tool`）、sampling parameter、prefill は 400。推論量は effort で調整する。
+- Opus 5.6 / Sonnet 5.6: `thinking: {"type": "disabled"}`（Sonnet 5.6 は `between_tools` も）、`budget_tokens`、forced `tool_choice`（`any` / `tool`）、sampling parameter、prefill は 400。推論量は effort で調整し、既定の `medium` に頼らず明示する。structured outputs は `stop_reason: "schema_enforcement_failed"` で止まり得る。Opus 5.6 は 30 日の data retention を要する。
 - GPT-6 / GPT-6.1: tool use は Responses API を使う。Astra と GPT-6.1 Sol は reasoning effort `none` 非対応。
 
-確認日: 2026-10-26。根拠: [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)、[Codex models](https://learn.chatgpt.com/docs/models)、[Claude Code subagents](https://code.claude.com/docs/en/sub-agents)、[Opus 5.5 migration](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide)、[OpenAI latest model guide](https://developers.openai.com/api/docs/guides/latest-model)。
+確認日: Claude は 2026-12-23、Codex は 2026-10-26。根拠: [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)、[Codex models](https://learn.chatgpt.com/docs/models)、[Claude Code subagents](https://code.claude.com/docs/en/sub-agents)、[Opus 5.6 migration](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide)、[OpenAI latest model guide](https://developers.openai.com/api/docs/guides/latest-model)。
