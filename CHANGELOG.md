@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.0
+
+- Updated Claude model routing for Claude Opus 5.6 and Sonnet 5.6, which default to `medium` effort (Sonnet 5.5 defaulted to `high`). Opus 5.6 requires 30-day data retention, so Opus 5.5 is the fallback under zero data retention. Opus 5.5 and Sonnet 5.5 are now listed as the previous generation.
+- Removed Fable from routing. Opus 5.6 covers almost all work at half Fable 5.2's price, so the plan no longer escalates the hardest work to Fable. A user who picks Fable as the main model keeps it. The bundled agents keep their aliases and effort values.
+- Updated Codex model routing for GPT-6.3 Astra, the bundled default, which starts at `low` (Light) effort. Clear implementation work and independent review use GPT-6.2 Sol, read-only checks and mechanical edits use GPT-6 Luna, and architecture or high-risk work uses GPT-6.3 Astra at `medium` to `high`. GPT-6.2 Astra and GPT-6.1 Sol are the fallbacks; GPT-5.6 Sol and Terra are no longer listed because Codex retires them. The Codex host notes cover `default_subagent_model`, `default_subagent_reasoning_effort`, and the fields a custom agent file cannot override.
+- Rewrote the skill bodies, references, and bundled agent prompts for the Opus 5.6 prompting guidance: rules are written as prose with their reasons, bullets are kept for independent items, emphasis and blanket style rules are removed, and each rule is stated once. `CONTRIBUTING.md` describes the writing conventions. Headings and literals that scripts, validators, and evals match are unchanged.
+- Claude Code host notes: `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` ignores the invocation and definition `model`, a family alias such as `opus` follows the main session's version within the same family, and plugin agents ignore `hooks`, `mcpServers`, and `permissionMode`. The API-harness notes now cover Opus 5.6 / Sonnet 5.6, including `schema_enforcement_failed`.
+- `docs/model-routing-research.md` records why the Opus 5.6 / Sonnet 5.6 prompting-page snippets and the Fable 5.2 code-ownership sentence are not added to the skills: the Opus 5.6 page says Claude Code does not need them, and the skills keep to the requested scope.
+- repo-patrol (copied skill, not part of the plugin): the Agent SDK patrol now runs `claude-sonnet-5-6` at `high` effort, the default the cost estimate was made with on Sonnet 5.5. The Agent SDK is updated to 0.3.356, and the lockfile picks up patched transitive dependencies. Update copies as described in `docs/repo-patrol.md`.
+- Migration: update to 0.14.0 and restart the host. Existing plans need no changes.
+
 ## 0.13.0
 
 - Planner: added a Comprehension reviewer for medium / high risk plans. A fresh-context reviewer gets only the plan and the repo location, restates the goal, scope, steps, and done criteria in its own words before reading the repo, and lists every point an implementer would have to guess. Mismatches with the planner's intent and behavior-affecting guesses are P1. By default the same independent reviewer runs it before the adversarial review, so no extra agent is started. Adapted from the Comprehension Test in the Elephant-Goldfish Model (Apache-2.0).

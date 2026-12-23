@@ -1,8 +1,8 @@
 # Audit Process
 
-Audit の目的は実装を責めることではなく、実害と改善順序を明確にすること。
+audit の目的は、実装を責めることではなく、実害と改善の順序をはっきりさせること。読み手は findings をもとに次に何を直すかを決めるため。
 
-subagent は、互いに独立した広い scope（例: UI 導線と data model）を read-only で並行調査する価値がある時だけ使う。委任の判断は `../../implementation-executor/references/review-and-parallelism.md`、model / effort は同 directory の `model-routing.md` に従う。findings の統合と高リスク finding の判断は main が行う。
+通常は main が 1 人で audit する。subagent は、互いに独立した広い scope（例: UI の導線と data model）を read-only で並行して調べる価値がある時だけ使う。委任の判断は `../../implementation-executor/references/review-and-parallelism.md`、model / effort は同 directory の `model-routing.md` に従う。findings の統合と高リスク finding の判断は main が行う。
 
 1. Scope を決める: 全体 health check、UI/UX、architecture / refactoring、data model、tests / verification、delivery / observability、AI feature。
 2. Source of truth を読む: 現在の repo、active plan、docs、schema、routes、UI、tests、deployment / CI config。

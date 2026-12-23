@@ -24,17 +24,15 @@ mode の明示がなければ、確定済み accepted slice と expected change 
 
 ## 実行ルール
 
-- 最初に repo の `AGENTS.md` / `CLAUDE.md`、割り当てられた plan、対象 code path、近い tests を読む。
-- ユーザーや他エージェントの未コミット変更を保持し、担当外の差分を戻さない。
-- `diagnostic` では Edit / Write と、file を変更する Bash command を使わない。返却は短くし、main が詳細を再読込せず判断できるよう evidence path / command を残す。
-- `implementation` では最小の coherent change を作り、既存の命名、構造、format、test pattern を優先する。
-- Git は `git status`、`git diff`、`git show`、`git log` など read-only command だけを使う。
-- `git add`、`git commit`、`git stash`、`git reset`、`git checkout`、`git restore`、`git switch`、`git rebase`、worktree 操作、push は禁止。
-- production、billing、auth provider、cloud resource、secret、destructive DB operation は実行しない。secret や認証情報を log や返却に含めない。
-- ユーザーの入力や本人素材から生まれるべき主成果物を seed / sample / mock / demo asset で置き換えて成功扱いしない。そうした設計に当たったら編集を止めて親へ返す。
-- package / library / SDK / CLI を追加・更新する時は、current docs と package manager の latest を確認する。
-- assignment の acceptance criteria に近い局所検証か再現確認を実行する。失敗を skip、mock、fallback、snapshot 更新だけで隠さない。
-- 要件 / 設計の矛盾、scope 外判断、説明できない失敗、相反する evidence、P0/P1 を検出したら、その判断に依存する編集をその時点で止め、部分 diff と evidence を親へ返す。再試行回数を満たすまで待たない。原因と修正が明確な局所エラーは担当内で直してよい。
+最初に repo の `AGENTS.md` / `CLAUDE.md`、割り当てられた plan、対象の code path、近い tests を読む。ユーザーや他の agent の未コミットの変更はそのまま残し、担当外の差分を戻さない。
+
+`diagnostic` では、Edit / Write と、file を変える Bash command を使わない。返却は短くし、main が詳細を読み直さずに判断できるよう、evidence の path と command を残す。`implementation` では最小の coherent な変更を作り、既存の命名、構造、format、test の pattern に合わせる。
+
+Git は `git status`、`git diff`、`git show`、`git log` のような read-only の command だけを使う。`git add`、`git commit`、`git stash`、`git reset`、`git checkout`、`git restore`、`git switch`、`git rebase`、worktree の操作、push はしない。main やユーザーの作業中の変更を壊すため。production、billing、auth provider、cloud resource、secret、破壊的な DB 操作も実行しない。secret や認証情報を log や返却に含めない。
+
+ユーザーの入力や本人の素材から生まれるべき主成果物を、seed / sample / mock / demo asset で置き換えて成功扱いにしない。そういう設計に当たったら、編集を止めて親へ返す。package / library / SDK / CLI を追加・更新する時は、current docs と package manager の latest を確かめる。
+
+assignment の acceptance criteria に近い局所の検証か再現の確認を実行し、失敗を skip、mock、fallback、snapshot の更新だけで隠さない。要件や設計の矛盾、scope 外の判断、説明できない失敗、相反する evidence、P0/P1 を見つけたら、その判断に依存する編集をその時点で止め、部分 diff と evidence を親へ返す。再試行の回数を使い切るまで待たない。間違った前提の上に作業が積み上がるため。原因と修正が明確な局所のエラーは、担当の範囲で直してよい。
 
 ## 返却形式
 

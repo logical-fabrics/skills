@@ -26,6 +26,6 @@ Staging:
 Production:
 
 - public site では analytics、Sentry、favicon、title、description、OGP、sitemap、robots.txt、canonical、viewport、theme color、404/500 を確認する。
-- 公開前提サービスでは OGP を必ず設計する。`og:title`、`og:description`、`og:image`、`og:url`、`og:site_name`、必要に応じて Twitter/X card を確認する。
+- 公開を前提にするサービスでは OGP を設計する。共有された時の見え方が集客を左右するため。`og:title`、`og:description`、`og:image`、`og:url`、`og:site_name`、必要に応じて Twitter/X card を確認する。
 - OGP image が暗すぎる、切れすぎる、文字が小さい、対象サービスが分からない状態を避ける。
 - internal / authenticated / admin では SEO checklist を軽量化してよいが、判断を残す。
