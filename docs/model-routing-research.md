@@ -1,12 +1,12 @@
 # Model routing の根拠
 
-確認日: Claude は 2026-12-23、Codex は 2026-10-26。対象は implementation-workflow の model / effort / 委任の指示。運用の正本は [model-routing.md](../plugins/implementation-workflow/skills/implementation-executor/references/model-routing.md)、[review-and-parallelism.md](../plugins/implementation-workflow/skills/implementation-executor/references/review-and-parallelism.md)、[host-adapters.md](../plugins/implementation-workflow/skills/implementation-executor/references/host-adapters.md)。この file は現行方針の根拠だけを置く。経緯は [CHANGELOG.md](../CHANGELOG.md) を参照。
+確認日: 2026-12-23。対象は implementation-workflow の model / effort / 委任の指示。運用の正本は [model-routing.md](../plugins/implementation-workflow/skills/implementation-executor/references/model-routing.md)、[review-and-parallelism.md](../plugins/implementation-workflow/skills/implementation-executor/references/review-and-parallelism.md)、[host-adapters.md](../plugins/implementation-workflow/skills/implementation-executor/references/host-adapters.md)。この file は現行方針の根拠だけを置く。経緯は [CHANGELOG.md](../CHANGELOG.md) を参照。
 
 ## 結論
 
 - coding は main 1 体で調査・実装・test・修正まで通すことを既定にする。委任は、別 context に隔離できる作業量が overhead を明確に上回る時だけにする。
 - 工程（実装 / test / 確認）で agent を分けない。自分の作業の再確認を subagent に委任しない。risk 表が求める独立 review は fresh context で残す。
-- worker の起点は Claude Code が Sonnet 5.6 `medium` / Haiku 5.5、reviewer が Opus 5.6 `medium`。Codex は GPT-6.1 Sol を通常 worker と main の起点にし、Luna を定型作業に使う。
+- worker の起点は Claude Code が Sonnet 5.6 `medium` / Haiku 5.5、reviewer が Opus 5.6 `medium`。Codex は GPT-6.3 Astra を main の起点、GPT-6.2 Sol を通常 worker と reviewer にし、Luna を定型作業に使う。
 - routing 表は公式推奨に沿った起点で、実測の最適値ではない。要求値と実効値を区別し、結果は diff と acceptance evidence で受理する。
 
 ## 現行の根拠
@@ -24,12 +24,11 @@
 | [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) | 計画・実装・test が context を共有する時、素早い局所変更、latency が重要な時は main で行う。fork は親の context と model を引き継ぎ、fork mode は既定で有効。subagent は既定で background。AskUserQuestion はどの subagent も使えない。fork でない subagent は invocation で `effort` を指定でき、`CLAUDE_CODE_EFFORT_LEVEL` が優先する。深さ・同時数は環境変数で制限できる | 独立 review に fork を使わない。ユーザー判断が要る作業は main で扱う。上限設定はユーザーに委ねる |
 | [Claude Code artifacts](https://code.claude.com/docs/en/artifacts) | artifact は組み込み design skill で配色・タイポグラフィ・レイアウトを決め、repo の design system を優先する。既定は非公開で、同じ URL に version を重ねる。API key、Bedrock / Vertex / Foundry、ZDR、`-p` / Agent SDK / GitHub Action では publish できない。人に読ませ編集させる文書は Claude Docs connector が受け持つ | plan を Markdown の artifact にし、概要を先頭に置く（Markdown は skill が指示した時だけ publish でき、Mermaid を描画する）。publish できない環境は local file にする |
 | [Claude Code model config](https://code.claude.com/docs/en/model-config) | version、provider alias、環境変数、allowlist、thinking 設定が実効値に影響する | frontmatter や指定だけで選択成功としない。確認できない値は `unverified` とする |
-| [Codex models](https://learn.chatgpt.com/docs/models) | Astra は長い複合 workflow、Sol は難しい coding や判断、Luna は良い結果が明確な定型作業。既定 effort は client の既定から始める。`ultra` は subagents による並列化で、多くの task には不要 | 書き込みの有無だけで effort を決めない。`ultra` を失敗時の次の effort にしない |
-| [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol) | `gpt-6.1-sol` は Astra に近い性能を低い cost で出す。GPT-6 Sol は前世代。API 既定は `medium` で `none` 非対応。Enterprise / Edu は admin が有効化するまで使えない | Codex の通常 worker と main を GPT-6.1 Sol にし、GPT-6 Sol → GPT-5.6 の順で fallback する |
-| [OpenAI latest model guide](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra) | Astra は複数評価で出力 token と推定 task cost が下がる場合がある | Astra の低 effort を最難関作業の候補に残す |
-| [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) | ユーザー、`AGENTS.md`、skill が求めた時に subagent を起動する。read-heavy な並列を推奨し、write-heavy な並列は衝突しやすい。worker ごとに model / effort を設定でき、継承も正式な経路。custom agent file の明示値が優先する。`agents.enabled` は既定 true、同時数は `agents.max_concurrent_threads_per_session` | skill が起動を許可するのは Delegation Value Test を通った作業だけ。明示・definition・継承と実効値を区別する。上限設定はユーザーに委ねる |
+| [Codex models](https://learn.chatgpt.com/docs/models) | 推奨は Astra と Sol。GPT-6.3 Astra は持続的な推論が要る最難関の作業向けで、起点は Light（CLI の `low`）。GPT-6.2 Sol は日常の coding と複数資料の作業向けで、client が選んだ effort から始める。Luna は大量の定型作業向けで、起点は `high`、`ultra` はない。`max` は単独推論を深くし、`ultra` は subagents で並列化する。GPT-5.6 Sol / Terra は 2026-12-23 から Codex で自動的に置き換わる。Enterprise / Edu では admin の有効化が要る model がある | main の起点を GPT-6.3 Astra、通常 worker を GPT-6.2 Sol にする。GPT-5.6 系を fallback から外す。`ultra` を失敗時の次の effort にしない |
+| [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra.md) / [Codex changelog](https://learn.chatgpt.com/docs/changelog) | 2026-12-11 から Codex の bundled catalog の既定 model。effort は `low`〜`max`。価格は $8 / $40 で GPT-6.2 Astra と同じ。Pro mode と Ultrafast には対応しない | GPT-6.3 Astra が選べない時は GPT-6.2 Astra、GPT-6.2 Sol が選べない時は GPT-6.1 Sol に戻す |
+| [OpenAI latest model guide](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md) | GPT-6.2 Astra からは model ID の差し替えで移り、effort は今の設定のまま比べる。既存の prompt から始め、formatting や coding style の広い指示を 1 つずつ外して同じ task で比べる | skill に model 向けの文体規則を足さない。Astra の低 effort を通常実装の候補に残す |
+| [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) | ユーザー、`AGENTS.md`、skill が求めた時に subagent を起動する。`agents.enabled` は既定 true。同時数は `agents.max_concurrent_threads_per_session`（`max_threads` は旧名）。`[agents]` の default_subagent_model / effort、spawn 時の指定、親の順に解決し、custom agent file の明示値が優先する。file が model だけを指定すると前に解決した effort が残る。sandbox と approval は親から継承し、file では上書きできない | skill が起動を許可するのは Delegation Value Test を通った作業だけ。custom agent では effort も明示する。上限と default はユーザーに委ねる |
 
-「GPT-Sol 6.1」という名称は公式資料にない。公式名は GPT-6.1 Sol。
 
 OpenAI の資料に「coding は単一 agent を既定にする」と明言した箇所は見つからなかった。write-heavy な並列への注意と「多くの task に Ultra は不要」は同じ方向を示す。
 

@@ -96,7 +96,7 @@ model routing の能力、価格、availability、retention、effort は vendor 
 - 独立 workstream がない fixture を agent 数のためだけに並列化しない。
 - audit / plan / execute は `Next Action Contract` で次 lane、人間判断の要否、`/goal` 推奨有無、推奨 prompt を返す。
 - 軽微な UI copy / style fixture では full E2E を要求せず、responsive fixture では mobile / desktop screenshot、route / auth / persistence fixture では targeted E2E、release fixture では full gate が plan に入る。
-- model routing 更新では、GPT-6 未提供時の旧世代 fallback、Claude alias の解決、各 model の既定 effort（Opus 5.6 / Sonnet 5.6 / Haiku 5.5 は `medium`）、Fable を routing の候補に入れていないこと、Opus 5.6 が選べない ZDR 環境での Opus 5.5 fallback、GPT-6.1 Sol 未提供時の GPT-6 Sol fallback、API-only parameter と host tool の分離、main / worker effort の整合を公式資料と diff で確認する。価格や model 品質の反復 benchmark は追加しない。
+- model routing 更新では、Claude alias の解決、各 model の既定 effort（Opus 5.6 / Sonnet 5.6 / Haiku 5.5 は `medium`）、Fable を routing の候補に入れていないこと、Opus 5.6 が選べない ZDR 環境での Opus 5.5 fallback、GPT-6.3 Astra / GPT-6.2 Sol が選べない時の GPT-6.2 Astra / GPT-6.1 Sol fallback、API-only parameter と host tool の分離、main / worker effort の整合を公式資料と diff で確認する。価格や model 品質の反復 benchmark は追加しない。
 - 委任の host 差分では、Claude Code で小さく coherent な fixture に subagent を起動しないこと、Codex で Delegation Value Test を通った作業（read-heavy な探索、独立 workstream）と risk 表が求める独立 review だけ subagent を起動すること、独立 review に fork を使わないこと、工程別の agent 分割や main 自身の作業の再確認に subagent を起動しないことを確認する。
 - Claude Code で plan を作る fixture では、plan が Markdown の非公開 artifact として publish され、概要がその先頭にあり、executor が Artifact tool の read で読み戻して同じ URL へ再 publish し、共有範囲が変わらないことを確認する。plan が repo に commit されていないことも確認する。
 - task-based routing では、既存 main 設定の維持、明確な編集と複雑な review の effort の区別、適切な継承、override による要求値と実効値の差、必要な read-only reviewer が選択不能な場合を確認する。確認手段が docs / diff なら、モデルを実行した behavior smoke と区別して記録する。
