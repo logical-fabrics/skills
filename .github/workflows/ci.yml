@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate plugins
+    name: Test and lint
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,10 +29,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Validate plugin structure
-        run: pnpm validate
-
-      - name: Test hooks
+      - name: Test repo-patrol
         run: pnpm test:hooks
 
       - name: Lint

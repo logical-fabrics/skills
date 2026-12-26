@@ -22,12 +22,6 @@
     }
   },
   "files": {
-    "includes": [
-      "**",
-      "!node_modules",
-      "!dist",
-      "!coverage",
-      "!**/evals/results"
-    ]
+    "includes": ["**", "!node_modules", "!dist", "!coverage"]
   }
 }

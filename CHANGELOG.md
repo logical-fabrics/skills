@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26: implementation-workflow を廃止
+
+- Removed the `implementation-workflow` plugin: the planner, executor, auditor, and learning-curator skills, the bundled agents, the Biome / Knip / learning hooks, and the evals. Current Claude Code and Codex plan, implement, and verify well without them, and Anthropic's Claude Code best practices list subagent delegation and step-by-step process guidance as advice that is no longer needed. The one part that still helps, a reviewer that has not seen how the code was written, is built in: `/code-review` in Claude Code and `/review` in Codex. For planning, use each host's plan mode.
+- Removed the Claude Code and Codex marketplace manifests, the plugin validator, the release-tag workflow, and the plugin docs (installation, prompt guide, quality gates, release process, model routing research, learning-curator methodology). Knip was only used for the plugin's validator and is removed too.
+- The repository now holds only the copied `repo-patrol` skill. Copies in other repositories are not affected.
+- Migration: `claude plugin uninstall implementation-workflow@lf-skills`, then `claude plugin marketplace remove lf-skills`. In Codex, open `implementation-workflow` from `/plugins` and choose Uninstall plugin. Existing plan artifacts and excluded `docs/implementation/` files stay where they are and can be deleted by hand.
+
 ## 0.14.0
 
 - Updated Claude model routing for Claude Opus 5.6 and Sonnet 5.6, which default to `medium` effort (Sonnet 5.5 defaulted to `high`). Opus 5.6 requires 30-day data retention, so Opus 5.5 is the fallback under zero data retention. Opus 5.5 and Sonnet 5.5 are now listed as the previous generation.

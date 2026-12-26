@@ -1,5 +1,0 @@
-packages:
-  - plugins/*
-
-minimumReleaseAgeExclude:
-  - knip@6.26.0
